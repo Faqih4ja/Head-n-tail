@@ -7,43 +7,47 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=lang1">
 </head>
 <body>
   <canvas id="bg"></canvas>
 
   <nav class="navbar">
     <a class="brand" href="#"><img src="Img/Head.png" alt="Logo"> Head n Tail</a>
+    <div class="languages" role="group" aria-label="Bahasa">
+      <button lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true">ID</button>
+      <button lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+    </div>
   </nav>
 
   <main class="card reveal">
     <h1 class="title"><span id="typed"></span><span class="caret">|</span></h1>
-    <p class="subtitle">Website kecil buat lempar koin. Klik tombol atau tekan <kbd>Spasi</kbd>!</p>
+    <p class="subtitle"><span data-key="hint">Klik tombol atau tekan</span> <kbd data-key="space">Spasi</kbd>!</p>
 
     <div class="coin-container">
       <div class="coin-shadow" id="shadow"></div>
       <div id="coin" class="coin">
-        <div class="face front"><img src="Img/Head.png" alt="Head"></div>
-        <div class="face back"><img src="Img/Tail.png" alt="Tail"></div>
+        <div class="face front"><img src="Img/Head.png" alt="Kepala"></div>
+        <div class="face back"><img src="Img/Tail.png" alt="Ekor"></div>
       </div>
     </div>
 
-    <button id="flipBton" class="btn">Flip it</button>
+    <button id="flipBton" class="btn" data-key="flip">Lempar koin</button>
 
-    <h2 class="result">You got: <span id="resultText">-</span></h2>
+    <h2 class="result" aria-live="polite"><span data-key="result">Hasil</span> <span id="resultText">-</span></h2>
 
     <div class="stats">
-      <div class="stat"><span class="num" id="headCount">0</span><span>Heads</span></div>
-      <div class="stat"><span class="num" id="tailCount">0</span><span>Tails</span></div>
-      <div class="stat"><span class="num" id="streak">0</span><span>Streak</span></div>
+      <div class="stat"><span class="num" id="headCount">0</span><span data-key="H">Kepala</span></div>
+      <div class="stat"><span class="num" id="tailCount">0</span><span data-key="T">Ekor</span></div>
+      <div class="stat"><span class="num" id="streak">0</span><span data-key="streak">Beruntun</span></div>
     </div>
     <div class="bar"><div id="barHead"></div></div>
 
     <div class="history" id="history"></div>
-    <button id="resetBtn" class="link-btn">Reset</button>
+    <button id="resetBtn" class="link-btn" data-key="reset">Atur ulang</button>
   </main>
 
   <canvas id="confetti"></canvas>
-  <script src="script.js"></script>
+  <script src="script.js?v=lang1"></script>
 </body>
 </html>

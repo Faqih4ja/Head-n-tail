@@ -1,12 +1,52 @@
 ﻿const $ = (id) => document.getElementById(id);
 const button = $("flipBton"), coin = $("coin"), resultText = $("resultText"), shadow = $("shadow");
 let isFlipping = false, rotation = 0;
-const stats = JSON.parse(localStorage.getItem("hnt-stats") || '{"H":0,"T":0,"streak":0,"last":null,"history":[]}');
+const stats = { H: 0, T: 0, streak: 0, last: null, history: [] };
+const translations = {
+  id: {
+    language: "Bahasa", title: "Selamat datang di Head n Tail",
+    hint: "Klik tombol atau tekan", space: "Spasi", flip: "Lempar koin",
+    result: "Hasil", spinning: "Berputar…", H: "Kepala", T: "Ekor",
+    streak: "Beruntun", reset: "Atur ulang"
+  },
+  en: {
+    language: "Language", title: "Welcome to Head n Tail",
+    hint: "Click the button or press", space: "Space", flip: "Flip it",
+    result: "You got", spinning: "Spinning…", H: "Heads", T: "Tails",
+    streak: "Streak", reset: "Reset"
+  }
+};
+let language = "id", outcome = null, titleTimer;
+try {
+  if (localStorage.getItem("hnt-language") === "en") language = "en";
+  Object.assign(stats, JSON.parse(localStorage.getItem("hnt-stats")));
+} catch { /* Tetap bisa bermain tanpa penyimpanan browser. */ }
 
-/* ---------- Efek mengetik di judul ---------- */
-const text = "Welcome to Head n Tail";
-let i = 0;
-(function type() { if (i <= text.length) { $("typed").textContent = text.slice(0, i++); setTimeout(type, 70); } })();
+const languages = document.querySelector(".languages");
+function applyLanguage(lang, animate = false) {
+  language = lang;
+  const words = translations[lang];
+  document.documentElement.lang = lang;
+  languages.setAttribute("aria-label", words.language);
+  languages.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.lang === lang));
+  document.querySelectorAll("[data-key]").forEach(el => el.textContent = words[el.dataset.key]);
+  document.querySelector(".front img").alt = words.H;
+  document.querySelector(".back img").alt = words.T;
+  resultText.textContent = isFlipping ? words.spinning : words[outcome] || "-";
+  renderHistory();
+
+  clearTimeout(titleTimer);
+  let i = animate ? 0 : words.title.length;
+  function type() {
+    $("typed").textContent = words.title.slice(0, i++);
+    if (i <= words.title.length) titleTimer = setTimeout(type, 70);
+  }
+  type();
+}
+languages.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  applyLanguage(b.lang);
+  try { localStorage.setItem("hnt-language", b.lang); } catch {}
+}));
 
 /* ---------- Latar partikel ---------- */
 const bg = $("bg"), ctx = bg.getContext("2d");
@@ -59,7 +99,7 @@ function drawConfetti() {
 function flipCoin() {
   if (isFlipping) return;
   isFlipping = true; button.disabled = true;
-  resultText.textContent = "Spinning..."; resultText.classList.remove("pop");
+  resultText.textContent = translations[language].spinning; resultText.classList.remove("pop");
 
   const isHeads = Math.random() < 0.5;
   const start = rotation;
@@ -84,9 +124,10 @@ function flipCoin() {
     stats.streak = stats.last === r ? stats.streak + 1 : 1;
     stats.last = r;
     stats.history = [r, ...stats.history].slice(0, 15);
-    localStorage.setItem("hnt-stats", JSON.stringify(stats));
+    try { localStorage.setItem("hnt-stats", JSON.stringify(stats)); } catch {}
 
-    resultText.textContent = isHeads ? "Heads" : "Tails";
+    outcome = r;
+    resultText.textContent = translations[language][r];
     void resultText.offsetWidth; resultText.classList.add("pop");
     coin.classList.remove("glow"); void coin.offsetWidth; coin.classList.add("glow");
     confetti(); render(true);
@@ -108,7 +149,17 @@ function render(animate) {
   set("headCount", stats.H); set("tailCount", stats.T); set("streak", stats.streak);
   const total = stats.H + stats.T;
   $("barHead").style.width = total ? (stats.H / total * 100) + "%" : "50%";
-  $("history").innerHTML = stats.history.map(h => `<span class="chip ${h}">${h}</span>`).join("");
+  renderHistory();
+}
+function renderHistory() {
+  $("history").replaceChildren(...stats.history.map(side => {
+    const chip = document.createElement("span");
+    chip.className = "chip " + side;
+    chip.title = translations[language][side];
+    chip.setAttribute("aria-label", chip.title);
+    chip.textContent = chip.title[0];
+    return chip;
+  }));
 }
 
 /* ---------- Event ---------- */
@@ -121,12 +172,16 @@ button.addEventListener("click", (e) => {
   flipCoin();
 });
 coin.addEventListener("click", flipCoin);
-document.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); flipCoin(); } });
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && !e.target.closest("button")) { e.preventDefault(); flipCoin(); } });
 $("resetBtn").addEventListener("click", () => {
   Object.assign(stats, { H: 0, T: 0, streak: 0, last: null, history: [] });
-  localStorage.removeItem("hnt-stats"); resultText.textContent = "-"; render(true);
+  try { localStorage.removeItem("hnt-stats"); } catch {}
+  outcome = null;
+  if (!isFlipping) resultText.textContent = "-";
+  render(true);
 });
 
 addEventListener("resize", resize);
+applyLanguage(language, true);
 resize(); drawBg(); drawConfetti(); render(false);
 
