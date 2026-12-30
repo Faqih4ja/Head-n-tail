@@ -22,6 +22,10 @@ try {
   Object.assign(stats, JSON.parse(localStorage.getItem("hnt-stats")));
 } catch { /* Tetap bisa bermain tanpa penyimpanan browser. */ }
 
+// A link can override the language for this visit without changing the saved preference.
+const linkedLanguage = new URLSearchParams(location.search).get("lang");
+if (linkedLanguage === "id" || linkedLanguage === "en") language = linkedLanguage;
+
 const languages = document.querySelector(".languages");
 function applyLanguage(lang, animate = false) {
   language = lang;
@@ -45,6 +49,11 @@ function applyLanguage(lang, animate = false) {
 }
 languages.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
   applyLanguage(b.lang);
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang")) {
+    url.searchParams.set("lang", b.lang);
+    history.replaceState(history.state, "", url);
+  }
   try { localStorage.setItem("hnt-language", b.lang); } catch {}
 }));
 
