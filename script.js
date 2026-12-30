@@ -4,13 +4,13 @@ let isFlipping = false, rotation = 0;
 const stats = { H: 0, T: 0, streak: 0, last: null, history: [] };
 const translations = {
   id: {
-    language: "Bahasa", title: "Selamat datang di Head n Tail",
+    language: "Bahasa", back: "Kembali ke portofolio", title: "Selamat datang di Head n Tail",
     hint: "Klik tombol atau tekan", space: "Spasi", flip: "Lempar koin",
     result: "Hasil", spinning: "Berputar…", H: "Kepala", T: "Ekor",
     streak: "Beruntun", reset: "Atur ulang"
   },
   en: {
-    language: "Language", title: "Welcome to Head n Tail",
+    language: "Language", back: "Back to portfolio", title: "Welcome to Head n Tail",
     hint: "Click the button or press", space: "Space", flip: "Flip it",
     result: "You got", spinning: "Spinning…", H: "Heads", T: "Tails",
     streak: "Streak", reset: "Reset"
@@ -31,6 +31,9 @@ function applyLanguage(lang, animate = false) {
   language = lang;
   const words = translations[lang];
   document.documentElement.lang = lang;
+  const portfolio = new URL($("portfolioLink").href);
+  portfolio.searchParams.set("lang", lang);
+  $("portfolioLink").href = portfolio.href;
   languages.setAttribute("aria-label", words.language);
   languages.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.lang === lang));
   document.querySelectorAll("[data-key]").forEach(el => el.textContent = words[el.dataset.key]);
