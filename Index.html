@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Head n Tail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <nav class="navbar">
+    <a class="brand" href="#"><img src="Img/Head.png" alt="Logo"> Head n Tail</a>
+  </nav>
+
+  <main class="card reveal">
+    <h1 class="title"><span id="typed"></span><span class="caret">|</span></h1>
+    <p class="subtitle">Website kecil buat lempar koin. Klik tombol atau tekan <kbd>Spasi</kbd>!</p>
+
+    <div class="coin-container">
+      <div class="coin-shadow" id="shadow"></div>
+      <div id="coin" class="coin">
+        <div class="face front"><img src="Img/Head.png" alt="Head"></div>
+        <div class="face back"><img src="Img/Tail.png" alt="Tail"></div>
+      </div>
+    </div>
+
+    <button id="flipBton" class="btn">Flip it</button>
+
+    <h2 class="result">You got: <span id="resultText">-</span></h2>
+
+    <div class="stats">
+      <div class="stat"><span class="num" id="headCount">0</span><span>Heads</span></div>
+      <div class="stat"><span class="num" id="tailCount">0</span><span>Tails</span></div>
+      <div class="stat"><span class="num" id="streak">0</span><span>Streak</span></div>
+    </div>
+    <div class="bar"><div id="barHead"></div></div>
+
+    <div class="history" id="history"></div>
+    <button id="resetBtn" class="link-btn">Reset</button>
+  </main>
+
+  <canvas id="confetti"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
